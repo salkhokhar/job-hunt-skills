@@ -1,13 +1,13 @@
 ---
 name: job-hunt-autopilot
-description: Run anyone's job search end to end, in Cowork or with Claude in Chrome plus Google Drive. Interview the user to build their profile, find and screen roles, tailor resume and letter, get referrals, fill applications, verify and track.
+description: Run anyone's job search end to end, in Cowork or with Claude in Chrome plus Google Drive. Interview the user to build their profile, find and screen roles, tailor resume and letter, get referrals, fill applications, verify and track, reach out to hiring managers and prepare for interviews.
 ---
 
 # Job Hunt Autopilot
 
 A repeatable way to find, package, submit and track job applications. Claude does the searching, screening, writing, form filling and bookkeeping. The user makes every decision that commits them (accounts, consents, attestations, Submit).
 
-This skill holds no personal details. Everything about the user (background, targets, pay floor, contacts) lives in the user's own files (section 2), which the first-run interview builds (section 3). The newest instruction from the user always wins: follow it, and write it into the Guide.
+This skill holds no personal details. Everything about the user (background, targets, pay floor, contacts) lives in the user's own files (section 2), which the first-run interview builds (section 3). The newest instruction from the user always wins: follow it, and write it into the Guide. Never make up a rule of your own. If the Guide and the user are both silent, ask.
 
 ## 1. Pick the setup first
 
@@ -105,7 +105,7 @@ Work through the rounds below. Skip any question the confirmed documents already
 - Full name as it should appear on applications, and a preferred name.
 - Email for applications. Is it different from their LinkedIn or other login emails?
 - Phone number with country code. Should it appear on the resume?
-- City, region and country. Full address (used only when a form requires it).
+- City, region and country. Full address (used only when a form requires it). If they keep more than one address, which one goes with which job region.
 - Links: LinkedIn, GitHub, portfolio or website, Google Scholar, anything else.
 
 #### Round B: work authorization and logistics (to Standard answers)
@@ -122,7 +122,7 @@ Work through the rounds below. Skip any question the confirmed documents already
 - Role families and job titles they want. Titles to avoid.
 - Job type: full-time, contract, internship.
 - Locations, and work mode (remote, hybrid, on-site; the most office days they accept).
-- Seniority levels to target and to skip.
+- Seniority levels to target and to skip. Which levels to search first (for example junior and intermediate), and whether a senior role is ever allowed (for example only on a very strong fit).
 - Years of experience: what counts (research, co-ops, freelance), and the number to give on forms.
 - Industries or companies to favour.
 - Skip list: companies and role types to skip (for example staffing agencies, customer-facing roles, roles needing a language they don't speak).
@@ -131,7 +131,10 @@ Work through the rounds below. Skip any question the confirmed documents already
 #### Round D: pay (to the Guide and Standard answers)
 
 - Pay floor and currency. Jobs with a posted maximum below it get skipped.
-- How to answer salary questions: a fixed number, the posted midpoint, or the floor.
+- How to answer salary questions: a fixed number, the posted midpoint, or the floor. Asks should be clean, rounded figures.
+- The ask when no pay is posted, and a higher one for senior titles.
+- Minimums by level (for example any "II" or "Level 2" title), and a higher floor for jobs that would need a move.
+- How to read a band posted only in another country's currency.
 - What to do if a form asks for current salary.
 
 #### Round E: experience (to the Bank and Form entries)
@@ -169,6 +172,7 @@ Write each Bank entry in wording the user approves. Ask about anything unclear. 
 - Communities they use for referrals (Blind, alumni groups, LinkedIn), and the nickname to post under.
 - People who could refer them: name or handle, company, and how they know each other.
 - Companies where Claude should ask about a referral before applying.
+- How long to wait for a referral before applying directly. Postings close, so 3 to 4 days is a sensible default.
 
 #### Round I: accounts (to the Accounts register)
 
@@ -204,25 +208,33 @@ Write each Bank entry in wording the user approves. Ask about anything unclear. 
 
 ## 4. The loop
 
+**At the start of every turn,** read every open tab before anything else. Log any confirmation page, stage the next queued referral post if the last one went live, and note what the user has already done (files attached, fields filled). Only then ask the user for what is still missing.
+
 1. **Find.**
-   - Signed-in LinkedIn search for the Guide's locations and role terms, posted in the past 24 to 48 hours.
+   - **Level pass first.** Search for the Guide's target levels before anything else: LinkedIn's experience-level filter (for example Entry level and Associate) plus level words in the query (junior, intermediate, associate, I, II). The level filter is loose and still returns senior titles, so screen by title as well.
+   - Signed-in LinkedIn search for the Guide's locations and role terms, posted in the past 24 to 48 hours. Widen to a week or two when the level pass comes back thin.
    - Also cover company job boards (Greenhouse, Ashby and Workday APIs) and links the user sends.
    - LinkedIn is read-only. If its guest API returns 429, never retry it. No spoofed headers.
-2. **Dedupe** against the tracker by job ID and by company plus a similar title, because reposts get new IDs.
+   - A thin run is fine. Never pad it with roles the Guide rules out, such as senior roles on a middling fit; report the near misses instead.
+2. **Dedupe** against the tracker by job ID, by the company's own requisition ID, and by company plus a similar title, because reposts get new IDs.
 3. **Screen** with the filter (section 5). Red means skip, and log the reason in Skipped. Yellow means show the user the evidence and let them pick. Green means package.
 4. **Package** the tailored resume and letter (section 7), then run the hiring-manager scoring loop and add the tracker row.
 5. **Referral first** when it applies (section 8).
 6. **Apply** (sections 9 to 11). Claude fills the form; the user does their part and clicks Submit.
 7. **Verify and log** (section 12).
 8. **Suggested jobs.** After every submission, screen that site's suggested and similar jobs and the company's whole board. Log what passes as new rows; log the rest as skips.
-9. **Close the run:**
+9. **Reach out to the hiring manager** (section 8a): once per company, about the role with the best chance.
+10. **Close the run:**
+   - close finished tabs (in Cowork, keep one plain tab open: closing the last tab closes the pane, and some job-site sessions drop with it)
    - append to the run log
-   - send a short digest
-   - always end with a referral follow-up list
+   - send a short digest (section 13)
+   - always end with a referral follow-up list and the outreach notes waiting for the user's Send
 
 ## 5. Filter (the values come from the Guide)
 
 - **Apply the Guide's rules** for job type, location and work mode, role family, pay floor, seniority and years, and its skip list.
+- **Read the whole posting,** not only the summary. Deal-breakers often sit near the end: security clearance, citizenship or permanent residence, a required language, work authorization for another country, a fixed-term contract, on-site days, years of experience.
+- **Senior roles:** follow the Guide strictly. If it allows them only on a strong fit, use a clear bar (for example an estimated hiring-manager score of 80 or more on a target role family). Skip the rest with the reason "Senior, fit not strong enough", and label the ones you keep as Senior in the digest.
 - **Guide silent on something:** ask once, then record the answer in the Guide.
 - **Not a reason to skip or hold, unless the Guide says so:**
   - the number of applications already sent to that company
@@ -236,6 +248,13 @@ Write each Bank entry in wording the user approves. Ask about anything unclear. 
 ## 6. Salary answers
 
 Always read the ATS page's own pay box first. Follow the Guide's salary rule. If it has none, use the band midpoint when that is above the user's floor; otherwise use the floor. State the currency.
+
+- **Clean figures:** round up to the next 5,000, and go a step higher when the band clearly allows it. Never give an exact midpoint such as 113,400.
+- **No pay posted:** use the Guide's default, and its higher default for senior titles.
+- **Only a foreign band posted:** convert it the way the Guide says, and flag it.
+- **Level and relocation minimums** from the Guide apply even when the midpoint is lower.
+- **The user's number for a specific job always wins.** Record it in the tracker Notes, so later calls with that company use the same figure.
+- **Numeric boxes** (LinkedIn Easy Apply and many ATSs) take digits only: type `95000`, not "$95,000 base".
 
 ## 7. Resume and cover letter
 
@@ -271,8 +290,34 @@ Always read the ATS page's own pay box first. Follow the Guide's salary rule. If
   - Otherwise, if the user uses a referral community (for example Blind's Tech Referrals channel), draft a short post.
   - No personal details in public posts.
 - **Posts and messages** go out only with the user's yes. Once the user has applied, leave the post alone.
+- **Wait limit:** if a referral contact or a post gets no reply within the Guide's limit (3 to 4 days by default), apply directly or post again. Every digest flags holds past the limit.
+- **Staged posts go stale.** A post left in a composer tab for hours can fail silently after a site update. Reload and re-stage it right before handing it over, and after the user says it's posted, check that it's live.
 - **A referral someone offered** stays pending until the user says otherwise. Apply through the referral link exactly as given.
 - **Every run ends with a follow-up list:** recipient, job and ID, whether the user has applied, the message to paste, and the resume path.
+
+## 8a. Hiring-manager outreach (after applying)
+
+A short, personal note to the person most likely to hire for the role. It isn't a referral ask, so sending it after applying is fine.
+
+- **One note per company per run,** about the role with the best chance (the highest hiring-manager score) among the user's applications there. Never one note per role.
+- **Find the contact,** in this order:
+  - the LinkedIn posting's "Meet the hiring team" or job poster
+  - a person or email address named in the posting
+  - for startups and small companies: the founder, CTO or engineering lead, from a read-only LinkedIn people search
+  - big companies with no named contact: skip rather than guess
+- **Write the note:**
+  - the role applied for, one or two Bank facts that match it, and an offer to talk
+  - only projects the user is comfortable discussing; the Guide lists any to leave out
+  - describe the team's work only as the posting (or the contact's public posts) describes it, and the user's work in general terms; never claim "this is exactly what you do"
+  - plain and short; run the humanizer rules
+- **Channel:**
+  - a LinkedIn "Free message" (Open Profile) when offered: it allows a subject and a longer note
+  - otherwise a connection invite with a note (200 characters on free accounts, and only a few personalized invites a month; check the count LinkedIn shows)
+  - email only to an address the company or posting publishes
+  - never guess an email address, and never look for a personal phone number
+- **Outreach card for the user:** the contact's name and profile link, the channel, the one role, its location, work mode, pay and posting date, and the note ready to send.
+- **Claude drafts, the user sends.** Claude types the note into the message box or invite note, one tab per contact, and stops. The user reviews and clicks Send. Claude never clicks Send.
+- **Log it:** add the recipient, profile link, role and note to the run's follow-up list and the job's tracker Notes, and mark it sent once the user confirms.
 
 ## 9. Who does what on an application
 
@@ -282,6 +327,10 @@ Always read the ATS page's own pay box first. Follow the Guide's salary rule. If
 - uploads that job's own PDFs (Cowork), or tells the user exactly which file to attach (Chrome + Drive)
 - answers consent questions the way the Guide says (the usual default is No or opt-out for AI screening, SMS, marketing and recording)
 - declines non-essential cookies and unticks "Follow <company>" boxes
+- starts filling as soon as the user says apply, with no extra confirmation round
+- fills every optional field it has an answer for
+- reads every field back against a fill checklist before hand-off: contact and address, each education and job entry with its dates, skills, languages, links, attached files, salary and each question. It hands off only when everything Claude owns is filled, and the hand-off names exactly what is left for the user
+- after Submit, checks the candidate home for follow-up tasks some ATSs add, before closing the tab
 - writes `Application answers - <Short>` in the job folder
 
 **The user:**
@@ -300,7 +349,9 @@ Always read the ATS page's own pay box first. Follow the Guide's salary rule. If
   - Check it before opening an application.
   - Add a row when the user creates an account, and update "Last used".
 - **Claude never stores or types passwords.** That covers passwords, one-time codes and security answers, in any file, tracker cell or chat. Don't repeat a password the user mentions.
-- **On a sign-in or sign-up screen:** type the email from the register, then hand over. The user types the password or lets a password manager fill it.
+- **On a sign-in or sign-up screen:** type the email from the register the moment the page opens on the company's real ATS, then tell the user that only the password is left. The user types it or lets a password manager fill it.
+- **Sign In, never Create Account.** Many ATS pages (Workday especially) open on Create Account, so switch to Sign In first. If sign-in fails, stay on Sign In and point the user to "Forgot your password?". Only the user decides to create an account. The register and the tracker don't prove that no account exists.
+- **Sessions time out** on many ATSs with no "keep me signed in" option, so expect the user to sign in again every few days.
 - **New accounts:** Claude fills the non-secret fields. The user sets the password, enters the code and ticks the terms box.
 - **One password per site,** made by a password manager. Never one shared password for all job sites.
 - **Locked account** (too many attempts): stop and tell the user. Don't retry.
@@ -324,7 +375,11 @@ Always read the ATS page's own pay box first. Follow the Guide's salary rule. If
 - **Self-assessment dropdowns:** answer honestly from the Bank and flag any judgment call to the user.
 - **Contact fields:** phone, country and city from the Standard answers tab. Address only when required.
 - **Links:** fill every link field the user has an answer for.
-- **No answer in the database:** ask the user once, then save it (section 3, "Keep it growing").
+- **Same employer, two stints** (for example a co-op, then a full-time job): enter them split only when the posting or form says co-ops or internships count; otherwise merge them. Decide on every application and note the choice. Never keep what a carried-over profile had.
+- **Carried-over profiles** ("Use my last application", resume parsing): check each entry's order, dates and count against the Form entries, and delete empty or duplicate entries the parser made.
+- **More than one address:** use the one the Guide maps to the job's region.
+- **Search-as-you-type lists:** type whole words, then check the option that was picked. A partial word can land on a near miss (for example "Electr" picking Electrical Engineering).
+- **No answer in the database:** ask the user once, then save it (section 3, "Keep it growing"). That includes small factual questions; never answer one on a guess.
 
 ## 12. Verify and track
 
@@ -334,7 +389,9 @@ Always read the ATS page's own pay box first. Follow the Guide's salary rule. If
 - Workday: the job page shows "You applied for this job on <date>".
 - LinkedIn: "Application submitted".
 
-If the tab was closed, ask, or check the job page.
+If the tab was closed, ask, or check the job page. Log a submission as soon as you see its confirmation; don't leave it for the end of the run.
+
+**Sleeping tabs can lose a form.** Chrome's Memory Saver discards idle tabs, and the reload wipes an unsubmitted form. Hand forms over promptly. If a tab reloaded, check the job page or the user's confirmation email before filling it again. The user can add ATS sites under Chrome Settings > Performance > "Always keep these sites active".
 
 **Then update the tracker:**
 
@@ -352,4 +409,20 @@ If the tab was closed, ask, or check the job page.
   - Keep few tabs open and close finished ones.
 - **Hidden browser pane (Cowork):** uploads and Easy Apply need the pane showing. Ask the user to bring it back.
 - **Attachments (Chrome + Drive):** name the exact file and its Drive folder.
-- **Digest line per job:** `#NN Company: Role (City) | pay | fit | posted | apply via | flags | referral | link`.
+- **Check before asking.** Before asking the user for anything, read the open tabs; they may have done it already.
+- **A tool keeps failing:** propose the working alternative yourself (for example Claude in Chrome uploads when the pane's file picker won't open).
+- **Digest header:** new rows by level (junior and intermediate vs senior), near misses skipped for pay, and holds past the referral limit.
+- **Digest line per job:** `#NN Company: Role (City) | level | pay | fit | posted <date> (original <date>; repost or not) | apply via | flags | referral | link`.
+- **End the digest with the list.** No closing question.
+
+## 14. Interviews
+
+- **Log every invite** in the tracker as soon as it arrives: date, time and time zone, interviewer, format and stage.
+- **Quick-reference playbook.** Before each call, build a page the user can glance at while talking:
+  - a one-screen quick card: the pitch, the pay ask (and the number already given on the form), start date and logistics, years of experience by skill, three stories, honest answers for the gaps, and questions to ask
+  - then the likely questions by topic, each answered from the Bank and from the resume and letter that were sent
+  - a search box, and a layout that works on a phone
+- **One set of numbers.** Years per tool, dates and pay said on a call must match the resume sent and the Bank. After the call, compare the user's notes with the Bank. If a figure differs, say so and offer a short follow-up note that corrects it; the user sends it.
+- **Mock interview** on request: one question at a time, with feedback after each answer.
+- **Live build or pair-programming rounds:** aim for a rough working version by the halfway mark, then polish. Read each change aloud, and have an answer ready for how far the user trusts AI-written code.
+- **After the call:** log the outcome, the next steps and anything promised in the tracker Notes.
