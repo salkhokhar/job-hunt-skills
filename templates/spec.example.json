@@ -1,0 +1,34 @@
+{
+  "short": "Acme-AIEng",
+  "company": "Acme Corp",
+  "role": "Applied AI Engineer",
+  "resume": {
+    "summary": "Backend and applied AI engineer building FastAPI services, structured LLM workflows, and automated validation pipelines.",
+    "skills": [
+      ["Languages & APIs", "Python, TypeScript, SQL, FastAPI, REST"],
+      ["AI & Data", "Tool calling, RAG search, JSON Schema validation, PyTorch, PostgreSQL"],
+      ["Infrastructure", "Docker, GitLab CI, pytest, AWS"]
+    ],
+    "experience": [
+      {
+        "company": "Northstar Software",
+        "location": "Seattle, WA",
+        "dates": "Jun 2025 – Present",
+        "title": "Software Engineer",
+        "bullets": [
+          "Built FastAPI intake services processing inbound support requests with idempotent retries and audit logging.",
+          "Added pytest suites and JSON Schema contract checks to the CI merge gate across core service endpoints."
+        ]
+      }
+    ]
+  },
+  "letter": {
+    "date": "December 23, 2026",
+    "id": "Req 12345",
+    "paragraphs": [
+      "I am applying for the Applied AI Engineer role at Acme Corp. At Northstar Software, I build backend Python services and structured LLM workflows with strict validation and audit trails.",
+      "My daily work pairs FastAPI services with schema-checked tool calls, automated test gates, and retrieval pipelines designed so reviewers can verify every output quickly.",
+      "I would welcome a conversation about how this background fits your team. Thank you for your time."
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "full_name": "Alex Rivera",
+  "contact_items": [
+    {"label": "alex.rivera@example.com", "url": "mailto:alex.rivera@example.com"},
+    {"label": "Seattle, WA", "url": null},
+    {"label": "linkedin.com/in/alexrivera", "url": "https://www.linkedin.com/in/alexrivera/"},
+    {"label": "github.com/alexrivera", "url": "https://github.com/alexrivera"}
+  ],
+  "letter_contact": "alex.rivera@example.com | Seattle, WA\nlinkedin.com/in/alexrivera | github.com/alexrivera",
+  "education": [
+    {
+      "degree": "M.S., Computer Science",
+      "school": "Example State University",
+      "year": "2025",
+      "note": null
+    },
+    {
+      "degree": "B.S., Software Engineering",
+      "school": "Example Institute of Technology",
+      "year": "2023",
+      "note": null
+    }
+  ],
+  "publications": [],
+  "banned_terms": [
+    "ConfidentialClientA",
+    "InternalToolName",
+    "—"
+  ],
+  "confidential_clients": [
+    "SecretPartnerBank"
+  ],
+  "skills_only_terms": [],
+  "no_percent_in_summary": true
+}

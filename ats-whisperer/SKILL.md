@@ -9,7 +9,7 @@ The mechanics of filling application forms. The rules on what to answer, and who
 
 It holds no personal details. Every answer comes from the user's own files: the Standard answers tab, the Form entries and the Accounts register.
 
-It works with either browser. Section 1 covers the Cowork built-in browser pane; section 2 covers Claude in Chrome. The site notes from section 3 on apply to both.
+It works across three browser setups: Section 1 covers Cowork's built-in pane, Section 2 covers Claude in Chrome, and Section 2a covers `chrome-devtools-mcp` (Antigravity / Cursor / Claude Code). Site notes from Section 3 on apply to all of them.
 
 ## 1. Cowork: the built-in browser pane
 
@@ -85,6 +85,16 @@ The forms, selectors and JS helpers are the same. These parts differ:
 - **Pane rules don't apply.** The hidden-pane and front-tab upload rules in section 1 are Cowork only. Chrome just needs to be open.
 - **Stuck:** after two or three failed tries at the same step, stop and ask the user.
 
+## 2a. Antigravity / MCP (`chrome-devtools-mcp`)
+
+- **Dedicated CDP Chrome:** Launch a dedicated profile via `scripts/ensure_chrome_cdp.ps1` (`127.0.0.1:9223`) so automated sweeps and form fills run without permission popups or colliding with daily personal Chrome tabs.
+- **MCP config for file uploads:** Add both `--browserUrl` and `--workspace` to your MCP server config and restart the client so `upload_file` can attach resume/cover-letter PDFs directly from `Job Applications`:
+  ```json
+  "args": ["-y", "chrome-devtools-mcp@latest", "--browserUrl", "http://127.0.0.1:9223", "--workspace", "<Job Applications path>"]
+  ```
+- **Page workflow:** Call `list_pages`, `take_snapshot(pageId)` for element `uid`s, interact with `fill` / `click` / `upload_file` / `evaluate_script`, and **always take a fresh `take_snapshot(pageId)` afterward** to verify values actually committed in React/SPA inputs.
+- **Read-back after user uploads:** Whenever the user attaches a resume manually (or after any autofill runs), inspect all form fields again with `take_snapshot(pageId)` — ATS resume parsers frequently uppercase names or overwrite location fields.
+
 ## 3. Greenhouse (job-boards.greenhouse.io and company embeds)
 
 - **Questions ahead of time:** `https://boards-api.greenhouse.io/v1/boards/<board>/jobs/<id>?questions=true`
@@ -159,10 +169,11 @@ window.__sel=async(id,re)=>{const b=document.getElementById(id); if(b.getAttribu
 
 ## 5. Ashby
 
-- Text fields: `__set` (the native setter works).
-- Yes/No buttons and radios: JS click.
+- Text fields: `__set` (or React native `HTMLInputElement`/`HTMLTextAreaElement` value setter in `evaluate_script`, then read back via `take_snapshot` — typing or autofilling can silently leave controlled multi-line textareas blank in React state).
+- **Post-autofill overwrite warning:** Ashby's `Autofill from resume` / file attach often overwrites `Full Name` into ALL CAPS and resets `Location*` to the city/region string on the PDF instead of the autocomplete option. Always fix and verify `Full Name` and `Location*` (pick from Ashby's autocomplete dropdown) **after** the resume PDF is attached.
+- Yes/No buttons and radios: JS or MCP click.
 - No cover-letter field: if the Guide allows it, paste the letter into the "Anything else" or additional-information box.
-- Upload File: needs a real click and a file pick, or Chrome's file-upload tool on the hidden input.
+- Upload File: needs a real click + file pick, or `upload_file` (when `--workspace` is configured) on the hidden input. Verify the attached filename displays cleanly above `Delete file` / `Replace`.
 
 ## 6. Gem (jobs.gem.com)
 
@@ -244,10 +255,10 @@ __q('button').find(b=>/upload resume/i.test(b.innerText)).click();
 - **Channel:** `https://www.teamblind.com/channels/tech-referrals`. Click "Write a Post".
 - **Title:** `input[name=title]`. **Body:** `textarea[name=content]`. Real-type both.
 - **Composer broken after a site update** (the channel menu and company search do nothing, and the console shows "Server Action not found"): reload once. If it still fails, keep the draft and let the user post from the app.
-- **Company chip:** use the "@" toolbar button, which opens a company search. Typing "@" in the body does nothing. If the search shows "No results", close it and post untagged after telling the user.
+- **Company chip (verify before tagging!):** use the "@" toolbar button, which opens a company search. Typing "@" in the body does nothing. Always check `https://www.teamblind.com/company/<Slug>` (or confirm the company profile subtitle) first — short or common names often belong to unrelated companies (for example a consumer retail site vs. a SaaS company). If no genuine tag matches, post untagged after telling the user.
 - **Leave "Hide company name" unticked:** it costs credits.
 - **Post:** if Blind suggests Resume Review, choose "Keep & Post".
-- **Stage it late.** Re-stage a post right before handing it over, never hours ahead, and after the user posts, confirm it's live with a search.
+- **Stage late and verify live:** Re-stage a post right before handing it over, never hours ahead. On subsequent turns, check open tabs (`teamblind.com/post/...`) automatically — if the user posted it, extract the live URL and reply count without making them announce it.
 - **Record** the post URL in the tracker (column M) and the job folder.
 
 ## 10. Other ATSs (short notes)

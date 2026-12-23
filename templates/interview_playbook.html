@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Interview Playbook Template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{--bg:#F3F5F8;--surface:#FFFFFF;--ink:#15233B;--muted:#4A5568;--line:#DCE1E8;--accent:#B4501C;--accent-soft:#FBEADF;--mark:#FFE58A;--font-body:'IBM Plex Sans','Segoe UI',Arial,sans-serif;--font-mono:'IBM Plex Mono',Consolas,'Courier New',monospace;--side:300px;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0F1623;--surface:#172131;--ink:#E6EAF0;--muted:#A7B1C2;--line:#2A3648;--accent:#F0915A;--accent-soft:#3A2618;--mark:#6B5512;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1623;--surface:#172131;--ink:#E6EAF0;--muted:#A7B1C2;--line:#2A3648;--accent:#F0915A;--accent-soft:#3A2618;--mark:#6B5512;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55;margin:0;overflow-x:clip}
+.side{position:fixed;top:env(safe-area-inset-top,0px);bottom:0;left:0;width:var(--side);background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:16px;padding-block:20px 12px;z-index:5}
+.brand{font-weight:700;font-size:17px}
+.brand small{display:block;font-weight:500;font-size:13px;color:var(--muted);margin-top:2px}
+.clock{font-size:13px;color:var(--muted);margin-top:8px}.clock b{color:var(--accent)}
+.search{margin-top:12px;position:relative}
+.search input{width:100%;font:inherit;font-size:16px;padding:9px 34px 9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.search input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.search kbd{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-family:var(--font-mono);font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.count{font-size:13px;color:var(--muted);margin-top:6px;min-height:18px}
+nav{overflow-y:auto;margin-top:4px;flex:1;padding-right:4px}
+.grp{font-size:13px;font-weight:600;color:var(--accent);margin:14px 0 4px}
+nav a{display:block;color:var(--ink);text-decoration:none;font-size:14.5px;padding:6px 9px;border-radius:6px}
+nav a:hover{background:var(--bg)}
+nav a.on{background:var(--accent-soft);font-weight:600}
+nav a:focus-visible{outline:2px solid var(--accent)}
+main{margin-left:var(--side);padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px));padding-block:28px 80px}
+.wrap{max-width:800px}
+.intro{color:var(--muted);font-size:15px;margin:0 0 22px}
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:16px;scroll-margin-top:16px}
+.card .tag{font-size:13px;font-weight:600;color:var(--accent)}
+.card h2{font-size:21px;margin:2px 0 4px;text-wrap:balance}
+.card .q{color:var(--muted);font-size:15px;margin:0 0 12px}
+.card h3{font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 6px}
+.card ul{margin:0;padding-left:20px}
+.card li{margin:3px 0}
+.say{border-left:3px solid var(--accent);padding-left:14px}
+.say p{margin:0 0 10px;max-width:68ch}
+.star{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0;font-size:15px}
+.star dt{font-weight:700;color:var(--accent);font-size:13px;padding-top:2px;white-space:nowrap}
+.star dt span{font-weight:600;color:var(--muted)}
+.star dd{margin:0}
+.note{background:var(--accent-soft);border-radius:8px;padding:9px 12px;font-size:14.5px;margin-top:12px}
+.plan{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:4px 0 6px}
+.plan div{padding:8px 6px;font-size:13px;line-height:1.25;border-right:1px solid var(--line);background:var(--bg);text-align:center}
+.plan div:last-child{border-right:0}
+.plan b{display:block;font-family:var(--font-mono);font-size:12px;color:var(--accent);font-weight:500}
+mark{background:var(--mark);color:inherit;border-radius:2px}
+a{color:var(--accent)}
+.empty{color:var(--muted);padding:30px 0}
+@media (max-width:860px){
+ .side{position:sticky;top:env(safe-area-inset-top,0px);width:auto;bottom:auto;border-right:0;border-bottom:1px solid var(--line);padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 8px}
+ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+ .brand small,.search kbd{display:none}
+ nav{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;flex:none;padding-bottom:4px}
+ .grp{display:none}
+ nav a{white-space:nowrap;border:1px solid var(--line);font-size:13.5px;flex:none}
+ main{margin-left:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+ section.card{scroll-margin-top:170px;padding:16px}
+ .plan{flex-wrap:wrap}.plan div{flex:1 1 30%!important;border-bottom:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<aside class="side">
+ <div class="brand">Company Call Playbook<small>Role Title · Interview Stage</small></div>
+ <div class="clock" id="clock">Date & Time · Interviewer Name</div>
+ <div class="search"><input id="q" type="search" placeholder="Search topics and answers" aria-label="Search topics and answers" autocomplete="off"><kbd>/</kbd></div>
+ <div class="count" id="count" aria-live="polite"></div>
+ <nav id="nav" aria-label="Topics"></nav>
+</aside>
+<main><div class="wrap">
+ <p class="intro">Quick-reference call sheet. Keep the sent resume open beside this page and verify every figure matches your Experience Bank.</p>
+ <div id="list"></div>
+ <p class="empty" id="empty" hidden>No topic matches that search.</p>
+</div></main>
+
+<script>
+{
+const segs=[["0-3","Hello",3],["3-10","Intro",7],["10-22","Experience",12],["22-30","Logistics",8],["30-42","Your questions",12],["42-45","Wrap-up",3]];
+const T=[
+  {g:"Start here",id:"call",l:"What this call checks",q:"Interview scope and pacing.",
+   plan:1,
+   p:["Keep answers focused: 30-60 seconds, then pause","Match dates, titles, and metrics strictly to the resume submitted"],
+   a:"State your current role, two relevant systems built, and why this team's problem interests you."},
+  {g:"Start here",id:"about",l:"Tell me about yourself",q:"\"Tell me about yourself.\"",
+   p:["Current role & domain","Two concrete projects with verified metrics","Why this role next"],
+   a:"[Replace with your 60-second intro anchored in your Experience Bank.]"},
+  {g:"Logistics",id:"pay",l:"Pay & logistics",q:"Compensation, work authorization, location, notice period.",
+   p:["Compensation ask: match exact figure written on application","Authorization & relocation status from Standard answers","Notice period: [e.g., 2 weeks]"],
+   n:"Never volunteer your absolute floor on a screen if already stated above."},
+  {g:"Stories",id:"story1",l:"Core system story (STAR)",q:"\"Tell me about a system you built or improved end to end.\"",
+   p:["Context and constraint","Design choice and verification","Verified outcome"],
+   star:["Describe the problem briefly.","Explain your ownership goal.","Detail the technical steps and safeguards you built.","State only verified outcomes from your Bank."]},
+  {g:"Gaps",id:"gap1",l:"Honest gap framing",q:"\"Have you worked with X?\"",
+   p:["Be transparent on what you have vs. haven't run in production","Connect transferable work from your Bank"],
+   a:"Be direct: name what you haven't used yet, show the closest equivalent you shipped, and state how quickly you'd ramp."},
+  {g:"Your questions",id:"ask",l:"Questions to ask",q:"End-of-call questions.",
+   p:["What is the highest-priority problem for this role in the first 90 days?","How does the team evaluate success in this position?","What are the next steps and expected timeline?"]}
+];
+
+const nav=document.getElementById('nav'),list=document.getElementById('list');
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hl=(text,q)=>{const e=esc(text);if(!q)return e;const r=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');return e.replace(r,'<mark>$1</mark>')};
+const planHTML=()=>'<h3>Time plan</h3><div class="plan">'+segs.map(([t,l,m])=>`<div style="flex:${m} 1 0"><b>${t} min</b>${l}</div>`).join('')+'</div>';
+
+function render(q){
+ const ql=q.trim().toLowerCase();
+ nav.innerHTML='';list.innerHTML='';
+ let group=null,shown=0;
+ T.forEach(t=>{
+  const hay=[t.l,t.q,t.p.join(' '),t.a||'',t.n||'',(t.star||[]).join(' ')].join(' ').toLowerCase();
+  if(ql&&!hay.includes(ql))return;
+  shown++;
+  if(t.g!==group){group=t.g;const h=document.createElement('div');h.className='grp';h.textContent=group;nav.appendChild(h)}
+  const a=document.createElement('a');a.href='#'+t.id;a.textContent=t.l;a.dataset.id=t.id;nav.appendChild(a);
+  const s=document.createElement('section');s.className='card';s.id=t.id;
+  let html='<div class="tag">'+esc(t.g)+'</div><h2>'+hl(t.l,ql)+'</h2><p class="q">'+hl(t.q,ql)+'</p>';
+  if(t.plan)html+=planHTML();
+  html+='<h3>Key points</h3><ul>'+t.p.map(x=>'<li>'+hl(x,ql)+'</li>').join('')+'</ul>';
+  if(t.star)html+='<h3>STAR</h3><dl class="star">'+['Situation','Task','Action','Result'].map((k,i)=>'<dt>'+k[0]+'<span>'+k.slice(1)+'</span></dt><dd>'+hl(t.star[i],ql)+'</dd>').join('')+'</dl>';
+  if(t.a)html+='<h3>Say it like this</h3><div class="say">'+t.a.split('\n\n').map(par=>'<p>'+hl(par,ql)+'</p>').join('')+'</div>';
+  if(t.n)html+='<div class="note"><strong>Watch out:</strong> '+hl(t.n,ql)+'</div>';
+  s.innerHTML=html;list.appendChild(s);
+ });
+ document.getElementById('empty').hidden=shown>0;
+ document.getElementById('count').textContent=ql?shown+' of '+T.length+' topics':T.length+' topics';
+ observe();
+}
+
+let io;
+function observe(){
+ if(io)io.disconnect();
+ io=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){nav.querySelectorAll('a').forEach(a=>{const on=a.dataset.id===e.target.id;a.classList.toggle('on',on);if(on&&getComputedStyle(nav).display==='flex')a.scrollIntoView({block:'nearest',inline:'nearest'})})}})},{rootMargin:'-10% 0px -80% 0px'});
+ list.querySelectorAll('section').forEach(s=>io.observe(s));
+}
+
+const input=document.getElementById('q');
+input.addEventListener('input',()=>render(input.value));
+document.addEventListener('keydown',e=>{
+ if(e.key==='/'&&document.activeElement!==input){e.preventDefault();input.focus()}
+ if(e.key==='Escape'&&document.activeElement===input){input.value='';render('')}
+});
+render('');
+if(location.hash){const el=document.getElementById(location.hash.slice(1));if(el)el.scrollIntoView()}
+}
+</script>
+</body>
+</html>

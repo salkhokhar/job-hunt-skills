@@ -1,0 +1,20 @@
+{
+  "greenhouse": [
+    "anthropic",
+    "cohere",
+    "datadog",
+    "figma",
+    "stripe"
+  ],
+  "ashby": [
+    "ashby",
+    "linear",
+    "notion",
+    "openai",
+    "ramp"
+  ],
+  "lever": [
+    "palantir",
+    "spotify"
+  ]
+}

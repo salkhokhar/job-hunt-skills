@@ -11,17 +11,19 @@ This skill holds no personal details. Everything about the user (background, tar
 
 ## 1. Pick the setup first
 
-The rules are the same in both setups; only the tools differ. At the start of every chat, check which tools are present and tell the user which setup is in use.
+The rules are the same across setups; only the browser and file tools differ. At the start of every chat, check which tools are active and tell the user which setup is in use.
 
-| Job | Cowork setup | Chrome + Drive setup |
-|---|---|---|
-| Files | The `Job Applications` folder on the linked computer | The same folder tree in Google Drive, through the Drive connector |
-| Tracker | A spreadsheet file in that folder | A Google Sheet with the same tabs and columns, edited through the Google Sheets connector |
-| Resume and letter | Built on the computer (a build script if the folder has one) | Built with code execution and file creation, then saved to the job's Drive folder |
-| Browser | The built-in browser pane | Claude in Chrome, in the user's own Chrome |
-| File uploads | Open-dialog fill through Desktop Commander | The user attaches the file, or the extension's upload tool if the session has one |
-| Job-board lookups | A shell on the computer | Open the API URL in a Chrome tab, or web fetch |
-| Sign-ins | The user signs in inside the pane | Chrome is usually signed in already; the user handles any new sign-in |
+| Job | Cowork setup | Chrome + Drive setup | Antigravity / MCP setup |
+| :--- | :--- | :--- | :--- |
+| **Files** | `Job Applications` folder on the linked computer | Same folder tree in Google Drive | `Job Applications` folder directly in workspace |
+| **Tracker & Checklist** | Local `.xlsx` files updated via `scripts/fillcheck.py` / `openpyxl` | Google Sheets via Sheets connector | Local `.xlsx` files updated via `scripts/fillcheck.py` / `openpyxl` |
+| **Resume & Letter** | `scripts/build_package.py` + LibreOffice (`soffice`) | Generated via code/docs and saved to Drive | `scripts/build_package.py` (`python-docx`, `pypdf`, `soffice`) |
+| **Browser** | Built-in browser pane | Claude in Chrome extension | `chrome-devtools-mcp` connected to dedicated CDP Chrome (`127.0.0.1:9223`) |
+| **File uploads** | Open-dialog fill through Desktop Commander | User attaches from Drive, or extension upload tool | `upload_file` on `input[type=file]` (requires `--workspace` in MCP config), else user attaches |
+| **Job-board lookups** | Shell (`scripts/board_sweep.py`) | Open API URL in tab or web fetch | Shell (`scripts/board_sweep.py`) + live LinkedIn browser tab |
+| **Sign-ins** | User signs in inside the pane | User signs in inside Chrome | Dedicated CDP Chrome stays signed in across runs; user handles new logins |
+
+**Workspace initialization:** On a blank folder, run `python scripts/init_workbooks.py --target <Job Applications> --with-docs` (or copy the skeletons in `templates/`) instead of inventing columns by hand.
 
 **Chrome + Drive notes:**
 
@@ -37,20 +39,22 @@ Folder: `Job Applications`. It is on the linked computer in Cowork, or in Google
 
 | File | What it holds |
 |---|---|
-| `_tools/Job Search Guide` | Targets and rules: role families, locations, work mode, pay floor, seniority and years rule, skip list, resume and letter preferences, approvals |
-| `_tools/Experience and Projects Bank` | Every claim allowed on a resume, letter or form, in approved wording, plus a never-write list |
-| `_tools/Form entries` | Exact text and dates for work-experience and education sections |
-| `_tools/Accounts register` | Sites with an account and each one's sign-in email. No passwords |
-| `Job Applications Master Tracker` | Tabs: Applications, Skipped, Standard answers, Referral offers, Career pages |
-| `_runs/<date> run` | The run log |
+| `_tools/Job Search Guide.md` | Targets and rules: role families, locations, work mode, pay floor, seniority and years rule, skip list, resume and letter preferences, approvals |
+| `_tools/Experience and Projects Bank.md` | Every claim allowed on a resume, letter or form, in approved wording, plus a never-write list |
+| `_tools/Form entries.md` | Exact text and dates for work-experience and education sections |
+| `_tools/Accounts register.md` | Sites with an account and each one's sign-in email. No passwords |
+| `Job Applications Master Tracker.xlsx` | Five tabs: `Applications`, `Skipped`, `Standard answers`, `Career pages`, `Referral offers` |
+| `Form Fill Checklist.xlsx` | Three tabs (`By job`, `Checklist`, `Sections`) covering `S01`–`S20` managed by `scripts/fillcheck.py` |
+| `_runs/run-log.md` (or `<date> run.md`) | The run log (`Next row`, `Next change set`) |
 | `<#> - <Company> - <Role>/` | One folder per job (contents below) |
 
-- **Standard answers tab:** contact details, links, work authorization, salary ask, notice period, languages and self-ID. Self-ID answers live only there. Never copy them into files or chat.
-- **Applications tab columns, A to S:**
-  - A to E: #, Company, Role, Location, Salary
-  - F to K: Posted, Fit, Apply via, LinkedIn URL, Apply URL, Folder
-  - L to N: Referral status, Referral contact / notes, Referral asked on
-  - O to S: Application status, Applied on, Account needed / created, Notes, Job ID
+- **Master Tracker tabs & columns:**
+  - `Applications` (`A–S`): `#`, `Company`, `Role`, `Location`, `Salary`, `Posted`, `Fit`, `Apply via`, `LinkedIn URL`, `Apply URL`, `Folder`, `Referral status`, `Referral contact / notes`, `Referral asked on`, `Application status`, `Applied on`, `Account needed / created`, `Notes`, `Job ID`.
+  - `Skipped`: `Company`, `Role`, `Job ID`, `Reason`.
+  - `Standard answers`: `Question`, `Answer` (contact details, links, work authorization, salary ask, notice period, languages, and private Self-ID rows — **never copy Self-ID values into other files or chat**).
+  - `Career pages`: `Company`, `Careers home`, `ATS`, `Search query 1`, `Search query 2`, `Location filter`, `Link check`, `In tracker (#)`, `Notes`, `Added`.
+  - `Referral offers`: `Company`, `Contact`, `Where they offered`, `What they said`, `Offered on`, `Status`, `Roles to ask`, `Already applied (#)`, `DM draft`, `Next step`, `Resume to send`.
+- **Form Fill Checklist (`S01–S20`):** Managed via `scripts/fillcheck.py` before every hand-off (`S01` Contact, `S02` Location, `S03` Resume PDF, `S04` Cover letter, `S05` Links, `S06` Experience, `S07` Education, `S08` Languages, `S09` Skills, `S10` Work auth, `S11` Salary, `S12` Notice, `S13` Years, `S14` Written answers, `S15` Other screening, `S16` Pronouns/self-ID reference only, `S17` Optional fields, `S18` Left for user, `S19` Live read-back, `S20` Submitted). `Ready for hand-off` must equal `YES` (zero missing/blank sections in `S01–S19`).
 - **Each job folder holds:**
   - `Job Posting - <Company> (<date>)`
   - `<Full Name> - Resume - <Short>` and `<Full Name> - Cover Letter - <Short>`, as DOCX and PDF
@@ -213,7 +217,7 @@ Write each Bank entry in wording the user approves. Ask about anything unclear. 
 1. **Find.**
    - **Level pass first.** Search for the Guide's target levels before anything else: LinkedIn's experience-level filter (for example Entry level and Associate) plus level words in the query (junior, intermediate, associate, I, II). The level filter is loose and still returns senior titles, so screen by title as well.
    - Signed-in LinkedIn search for the Guide's locations and role terms, posted in the past 24 to 48 hours. Widen to a week or two when the level pass comes back thin.
-   - Also cover company job boards (Greenhouse, Ashby and Workday APIs) and links the user sends.
+   - Also cover company job boards (`scripts/board_sweep.py` with `boards.json` for Greenhouse, Ashby, Lever; Workday search endpoints) and links the user sends.
    - LinkedIn is read-only. If its guest API returns 429, never retry it. No spoofed headers.
    - A thin run is fine. Never pad it with roles the Guide rules out, such as senior roles on a middling fit; report the near misses instead.
 2. **Dedupe** against the tracker by job ID, by the company's own requisition ID, and by company plus a similar title, because reposts get new IDs.
@@ -270,11 +274,10 @@ Always read the ATS page's own pay box first. Follow the Guide's salary rule. If
   - three paragraphs, about 170 to 240 words, dated the day of applying
   - Gap sentences are transferable: say what the user hasn't done with that exact data or tool, then name the matching Bank work.
   - Never write "X would be new to me, keen to learn".
-- **Humanizer:** run the humanizer skill on all prose. Fix repeated verbs and runs of sentences starting with "I".
+- **Humanizer:** run the bundled `humanizer/SKILL.md` rules on all prose (plus `python scripts/build_package.py --lint` on specs/answers). Fix repeated verbs and runs of sentences starting with "I".
 - **Build:**
-  - If the folder has a build script, use it.
-  - Otherwise build the DOCX and PDF with the document tools, matching the layout of the user's newest resume.
-  - Check the page count in the PDF.
+  - Use `scripts/build_package.py --config profile_config.json spec.json <job-folder>` (adapted from `templates/profile_config.example.json` and `templates/spec.example.json`) or the folder's build script.
+  - Otherwise build the DOCX and PDF with document tools matching the layout of the user's newest resume, and verify `pages == 1`.
 - **Hiring-manager scoring loop:**
   - Write one weighted rubric from the posting.
   - Score the resume, close gaps only from the Bank, and re-score.
@@ -287,11 +290,11 @@ Always read the ATS page's own pay box first. Follow the Guide's salary rule. If
 - Get the referral before applying. Never ask for one after applying.
 - **Strong match (fit score 80 or above):**
   - If the Referral offers tab or the Guide lists a contact at that company, give the user the message for that contact first.
-  - Otherwise, if the user uses a referral community (for example Blind's Tech Referrals channel), draft a short post.
+  - Otherwise, if the user uses a referral community (for example Blind's Tech Referrals channel), draft a short post. **Verify any `@Company` tag first** — some short names on Blind (such as a generic word) belong to an unrelated company on `/company/<Name>/`. Check that the profile matches before tagging.
   - No personal details in public posts.
 - **Posts and messages** go out only with the user's yes. Once the user has applied, leave the post alone.
 - **Wait limit:** if a referral contact or a post gets no reply within the Guide's limit (3 to 4 days by default), apply directly or post again. Every digest flags holds past the limit.
-- **Staged posts go stale.** A post left in a composer tab for hours can fail silently after a site update. Reload and re-stage it right before handing it over, and after the user says it's posted, check that it's live.
+- **Staged posts go stale.** A post left in a composer tab for hours can fail silently after a site update. Reload and re-stage it right before handing it over, and after the user says it's posted, check that it's live (either open the live post URL or search Blind — users shouldn't have to announce they clicked Post).
 - **A referral someone offered** stays pending until the user says otherwise. Apply through the referral link exactly as given.
 - **Every run ends with a follow-up list:** recipient, job and ID, whether the user has applied, the message to paste, and the resume path.
 
@@ -402,7 +405,7 @@ If the tab was closed, ask, or check the job page. Log a submission as soon as y
 
 ## 13. Talking to the user
 
-- **Keep messages short.** Lead with what needs the user.
+- **Keep messages visual and concise.** Avoid dense walls of text: use compact Markdown tables, short 1-line bullets, clean section spacing, and lead with what needs the user.
 - **Tabs:**
   - List the user's tabs in order and say which one is in front.
   - Never switch the front tab while the user is working in one.
@@ -418,7 +421,7 @@ If the tab was closed, ask, or check the job page. Log a submission as soon as y
 ## 14. Interviews
 
 - **Log every invite** in the tracker as soon as it arrives: date, time and time zone, interviewer, format and stage.
-- **Quick-reference playbook.** Before each call, build a page the user can glance at while talking:
+- **Quick-reference playbook.** Before each call, build a single-file HTML cheat-sheet from `templates/interview_playbook.html` so the user can glance at it on desktop or phone:
   - a one-screen quick card: the pitch, the pay ask (and the number already given on the form), start date and logistics, years of experience by skill, three stories, honest answers for the gaps, and questions to ask
   - then the likely questions by topic, each answered from the Bank and from the resume and letter that were sent
   - a search box, and a layout that works on a phone
