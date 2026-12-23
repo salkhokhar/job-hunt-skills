@@ -93,6 +93,7 @@ The forms, selectors and JS helpers are the same. These parts differ:
   "args": ["-y", "chrome-devtools-mcp@latest", "--browserUrl", "http://127.0.0.1:9223", "--workspace", "<Job Applications path>"]
   ```
 - **Page workflow:** Call `list_pages`, `take_snapshot(pageId)` for element `uid`s, interact with `fill` / `click` / `upload_file` / `evaluate_script`, and **always take a fresh `take_snapshot(pageId)` afterward** to verify values actually committed in React/SPA inputs.
+- **No silent browser waits:** If a page script loops in the background (such as LinkedIn guest search across many queries), either await bounded chunks inside `evaluate_script` or set an agent timer (`schedule`) before yielding your turn — never write *"waiting N seconds"* and end a turn with no active timer or tool call, which leaves scheduled runs idle before writing results.
 - **Read-back after user uploads:** Whenever the user attaches a resume manually (or after any autofill runs), inspect all form fields again with `take_snapshot(pageId)` — ATS resume parsers frequently uppercase names or overwrite location fields.
 
 ## 3. Greenhouse (job-boards.greenhouse.io and company embeds)

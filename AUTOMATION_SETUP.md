@@ -77,9 +77,9 @@ Once Steps 1–3 work, create recurring schedules (for example weekday mornings/
 ```text
 1. Run scripts/ensure_chrome_cdp.ps1 if port 9223 is down.
 2. Read job-hunt-autopilot/SKILL.md, ats-whisperer/SKILL.md, _tools/Job Search Guide.md, and Job Applications Master Tracker.xlsx.
-3. Check Blind notifications (teamblind.com/notifications) AND open every active Blind post URL from recent _runs drafts to catch new comments or DM offers.
-4. Run a junior/intermediate-first LinkedIn + Saved Preferences search plus scripts/board_sweep.py for greenhouse/ashby/lever, dedupe against the tracker, and apply the Guide's full filter rules.
-5. Update Job Applications Master Tracker.xlsx (back up first), write _runs/YYYY-MM-DD job-digest.md, append _runs/run-log.md, and reply with a concise scannable digest.
+3. Check Blind notifications (`teamblind.com/notifications`) AND open every active Blind post URL from recent `_runs` drafts to catch new comments or DM offers.
+4. Run a junior/intermediate-first LinkedIn + Saved Preferences search plus `scripts/board_sweep.py` for greenhouse/ashby/lever, dedupe against the tracker, and apply the Guide's full filter rules. Never wait on a browser JS loop by ending your turn without a timer — either await bounded chunks inside `evaluate_script` or set a timer (`schedule`) before ending your turn so you wake up and finish.
+5. Update `Job Applications Master Tracker.xlsx` (back up first), write `_runs/YYYY-MM-DD job-digest.md`, append `_runs/run-log.md`, and reply with a concise scannable digest.
 ```
 
 > **Note:** Never instruct an automation to click **Submit**, **Post**, **Send**, enter passwords, or answer Legal/Self-ID boxes. Automations only discover, screen, stage packages, monitor referrals, and prepare hand-offs for your review.
